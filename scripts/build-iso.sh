@@ -62,4 +62,4 @@ cp "$iso" "$OUT/ShakhzodOS-amd64.iso"
 cp "$WORK/build.log" "$OUT/build.log" 2>/dev/null || true
 ( cd "$OUT" && sha256sum ShakhzodOS-amd64.iso > ShakhzodOS-amd64.iso.sha256 )
 log "ISO: $OUT/ShakhzodOS-amd64.iso ($(du -h "$OUT/ShakhzodOS-amd64.iso" | cut -f1))"
-"$ROOT/scripts/verify-iso.sh" "$OUT/ShakhzodOS-amd64.iso"
+bash "$ROOT/scripts/verify-iso.sh" "$OUT/ShakhzodOS-amd64.iso"

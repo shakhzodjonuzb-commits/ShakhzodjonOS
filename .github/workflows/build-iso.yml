@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y shellcheck openjfx
-      - run: ./scripts/lint.sh
+      - run: bash scripts/lint.sh
 
   build:
     needs: lint
@@ -48,7 +48,7 @@ jobs:
             mtools dosfstools syslinux syslinux-common isolinux cpio xz-utils procps gnupg
       - uses: actions/checkout@v4
       - name: Build ISO
-        run: ./scripts/build-iso.sh
+        run: bash scripts/build-iso.sh
       - uses: actions/upload-artifact@v4
         with:
           name: ShakhzodOS-iso
@@ -80,7 +80,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 ovmf
       - run: sudo chmod 666 /dev/kvm || true
       - name: Boot in QEMU (${{ matrix.mode }})
-        run: ./scripts/test-qemu.sh iso/ShakhzodOS-amd64.iso ${{ matrix.mode }} 1500
+        run: bash scripts/test-qemu.sh iso/ShakhzodOS-amd64.iso ${{ matrix.mode }} 1500
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
