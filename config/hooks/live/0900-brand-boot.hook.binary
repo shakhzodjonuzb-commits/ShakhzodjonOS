@@ -1,0 +1,7 @@
+#!/bin/sh
+# Best-effort: replace "Debian" wording in boot menus. Never fails the build.
+[ -d binary ] && cd binary
+find . -type f \( -name '*.cfg' -o -name '*.txt' \) 2>/dev/null | while read -r f; do
+    sed -i 's/Debian GNU\/Linux/ShakhzodOS/g; s/Debian Live/ShakhzodOS Live/g' "$f" 2>/dev/null || true
+done
+exit 0

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Prints one machine-readable line to the console (serial when console=ttyS0 is
+# last) so CI / QEMU can verify a real boot, boot mode and the Java stack.
+mode=BIOS; [ -d /sys/firmware/efi ] && mode=UEFI
+VERSION=unknown; [ -r /etc/shakhzodos-release ] && . /etc/shakhzodos-release
+jv=$(java -version 2>&1 | head -n1 | tr -d '"' | tr ' ' '_')
+jfx=no; [ -f /usr/share/openjfx/lib/javafx.controls.jar ] && jfx=yes
+wj=no;  [ -f /opt/shakhzodos/welcome/welcome.jar ] && wj=yes
+msg="SHAKHZODOS-BOOT-OK version=$VERSION mode=$mode kernel=$(uname -r) java=$jv javafx=$jfx welcome_jar=$wj"
+echo "$msg" > /dev/console 2>/dev/null
+echo "$msg" > /run/shakhzodos-bootcheck
+logger -t shakhzodos-bootcheck "$msg" 2>/dev/null
+exit 0

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Plain-text system report (works without X).
+[ -r /etc/shakhzodos-release ] && cat /etc/shakhzodos-release
+echo "Boot mode : $([ -d /sys/firmware/efi ] && echo UEFI || echo BIOS)"
+echo "Kernel    : $(uname -r)"
+echo "CPU       : $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | sed 's/^ //') ($(nproc) cores)"
+echo "Memory    : $(awk '/MemTotal/ {printf "%.0f MiB", $2/1024}' /proc/meminfo)"
+echo "Java      : $(java -version 2>&1 | head -n1)"
+echo "JavaFX    : $(ls /usr/share/openjfx/lib/javafx.controls.jar 2>/dev/null || echo missing)"
+echo "Welcome   : $([ -f /opt/shakhzodos/welcome/welcome.jar ] && echo ok || echo missing)"
+echo; echo "--- Network ---";  nmcli -t -f DEVICE,TYPE,STATE,CONNECTION device 2>/dev/null
+echo; echo "--- Disks ---";    lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT 2>/dev/null
+echo; echo "--- PCI ---";      lspci -nn 2>/dev/null | head -n 20

@@ -1,0 +1,10 @@
+xorg
+xinit
+x11-xkb-utils
+x11-xserver-utils
+xserver-xorg-input-libinput
+openbox
+xterm
+fonts-dejavu
+xdg-utils
+mesa-utils

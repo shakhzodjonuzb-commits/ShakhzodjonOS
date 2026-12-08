@@ -1,0 +1,22 @@
+#!/bin/sh
+# Branding: os-release, issue, motd.
+set -e
+. /etc/shakhzodos-release
+cat > /usr/lib/os-release <<EOT
+PRETTY_NAME="ShakhzodOS ${VERSION} (based on Debian 13 trixie)"
+NAME="ShakhzodOS"
+VERSION_ID="${VERSION}"
+VERSION="${VERSION}"
+ID=shakhzodos
+ID_LIKE=debian
+HOME_URL="https://ilhomvich.iblogger.org/"
+EOT
+ln -sf ../usr/lib/os-release /etc/os-release
+printf 'ShakhzodOS %s \\n \\l\n\n' "${VERSION}" > /etc/issue
+echo "ShakhzodOS ${VERSION}" > /etc/issue.net
+cat > /etc/motd <<EOT
+
+  ShakhzodOS ${VERSION}  -  type 'shakhzodos-info' for a system report
+  Graphical session: 'startx'   |   Other consoles: Ctrl+Alt+F2..F6
+
+EOT

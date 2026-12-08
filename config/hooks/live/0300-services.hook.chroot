@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+systemctl enable shakhzodos-bootcheck.service
+systemctl enable NetworkManager.service bluetooth.service 2>/dev/null || true
+systemctl disable apt-daily.timer apt-daily-upgrade.timer 2>/dev/null || true
+systemctl set-default multi-user.target

@@ -1,0 +1,36 @@
+#!/bin/sh
+# live-build configuration for ShakhzodOS (Debian 13 "trixie", amd64).
+# Every value can be overridden through the environment (see scripts/build-iso.sh).
+set -e
+
+: "${SHAKHZODOS_BOOTLOADERS:=grub-pc,grub-efi}"
+: "${SHAKHZODOS_MIRROR:=http://deb.debian.org/debian/}"
+: "${SHAKHZODOS_BOOTAPPEND:=boot=live components hostname=shakhzodos username=user locales=en_US.UTF-8 keyboard-layouts=us,uz console=tty0 console=ttyS0,115200}"
+
+lb config noauto \
+	--mode debian \
+	--distribution trixie \
+	--architectures amd64 \
+	--archive-areas "main contrib non-free-firmware" \
+	--binary-images iso-hybrid \
+	--bootloaders "${SHAKHZODOS_BOOTLOADERS}" \
+	--debian-installer none \
+	--linux-flavours amd64 \
+	--firmware-chroot true \
+	--firmware-binary true \
+	--memtest none \
+	--win32-loader false \
+	--security true \
+	--updates true \
+	--backports false \
+	--checksums sha256 \
+	--zsync false \
+	--image-name "ShakhzodOS" \
+	--iso-application "ShakhzodOS" \
+	--iso-publisher "ShakhzodOS Project" \
+	--iso-volume "SHAKHZODOS" \
+	--mirror-bootstrap "${SHAKHZODOS_MIRROR}" \
+	--mirror-chroot "${SHAKHZODOS_MIRROR}" \
+	--mirror-binary "${SHAKHZODOS_MIRROR}" \
+	--bootappend-live "${SHAKHZODOS_BOOTAPPEND}" \
+	"${@}"

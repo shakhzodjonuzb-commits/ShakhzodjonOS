@@ -1,0 +1,10 @@
+[Unit]
+Description=ShakhzodOS boot self-check
+After=systemd-user-sessions.service NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/shakhzodos-bootcheck
+
+[Install]
+WantedBy=multi-user.target

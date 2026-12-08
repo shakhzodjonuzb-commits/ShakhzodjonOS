@@ -1,0 +1,17 @@
+#!/bin/sh
+# Compile the JavaFX welcome / system-check app inside the image.
+# A failure is reported loudly but does not abort the ISO; the boot self-check
+# (welcome_jar=yes|no) and the CI smoke test expose it.
+SRC=/opt/shakhzodos/welcome/src
+OUT=/opt/shakhzodos/welcome
+mkdir -p "$OUT/classes"
+if javac --module-path /usr/share/openjfx/lib --add-modules javafx.controls \
+        -d "$OUT/classes" "$SRC"/*.java \
+   && jar --create --file "$OUT/welcome.jar" -C "$OUT/classes" . ; then
+    echo "[shakhzodos] welcome.jar built"
+else
+    echo "[shakhzodos] WARNING: welcome app failed to compile; image will fall back to xterm" >&2
+    rm -f "$OUT/welcome.jar"
+fi
+rm -rf "$OUT/classes"
+exit 0

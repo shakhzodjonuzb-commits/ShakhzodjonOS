@@ -1,0 +1,5 @@
+#!/bin/sh
+JAR=/opt/shakhzodos/welcome/welcome.jar
+[ -f "$JAR" ] || { echo "shakhzodos-welcome: $JAR missing" >&2; exit 1; }
+exec java -Dprism.order=es2,sw --module-path /usr/share/openjfx/lib \
+     --add-modules javafx.controls -cp "$JAR" WelcomeApp "$@"
