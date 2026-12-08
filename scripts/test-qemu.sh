@@ -9,8 +9,8 @@ LOG="$(mktemp)"; args=()
 if [ "$MODE" = uefi ]; then
     if [ -f /usr/share/OVMF/OVMF_CODE_4M.fd ] && [ -f /usr/share/OVMF/OVMF_VARS_4M.fd ]; then
         VARS="$(mktemp)"; cp /usr/share/OVMF/OVMF_VARS_4M.fd "$VARS"
-        args+=(-drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd
-               -drive if=pflash,format=raw,file="$VARS")
+        args+=(-drive "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd"
+               -drive "if=pflash,format=raw,file=$VARS")
     elif [ -f /usr/share/ovmf/OVMF.fd ]; then args+=(-bios /usr/share/ovmf/OVMF.fd)
     else echo "OVMF firmware not found (apt install ovmf)"; exit 1; fi
 fi
