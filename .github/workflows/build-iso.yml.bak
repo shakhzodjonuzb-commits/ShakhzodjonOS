@@ -1,0 +1,98 @@
+name: Build ShakhzodOS ISO
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      enable_installer:
+        description: Include Calamares installer (experimental)
+        type: boolean
+        default: false
+
+concurrency:
+  group: iso-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y shellcheck openjfx
+      - run: bash scripts/lint.sh
+
+  build:
+    needs: lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    container:
+      image: debian:trixie
+      options: --privileged
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      ENABLE_INSTALLER: ${{ inputs.enable_installer && '1' || '0' }}
+      SHAKHZODOS_VERSION: 0.1.0
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            live-build debootstrap squashfs-tools xorriso rsync git ca-certificates \
+            grub-pc-bin grub-efi-amd64-bin grub-efi-amd64-signed shim-signed \
+            mtools dosfstools syslinux syslinux-common isolinux cpio xz-utils procps gnupg
+      - uses: actions/checkout@v4
+      - name: Build ISO
+        run: bash scripts/build-iso.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShakhzodOS-iso
+          path: |
+            build/out/ShakhzodOS-amd64.iso
+            build/out/ShakhzodOS-amd64.iso.sha256
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: build/out/build.log
+          if-no-files-found: ignore
+
+  boot-test:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [bios, uefi]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ShakhzodOS-iso
+          path: iso
+      - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 ovmf
+      - run: sudo chmod 666 /dev/kvm || true
+      - name: Boot in QEMU (${{ matrix.mode }})
+        run: bash scripts/test-qemu.sh iso/ShakhzodOS-amd64.iso ${{ matrix.mode }} 1500
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: boot-test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ShakhzodOS-iso
+          path: iso
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: iso/*

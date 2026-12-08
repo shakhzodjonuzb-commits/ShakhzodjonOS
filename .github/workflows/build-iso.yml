@@ -25,6 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y shellcheck openjfx
+      - run: sudo chmod +x scripts/lint.sh
       - run: bash scripts/lint.sh
 
   build:
